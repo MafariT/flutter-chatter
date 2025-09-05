@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:206582868916:android:36aa9996da30a27ca520e1",
+        "mobilesdk_app_id": "1:206582868916:android:fe3fcbcf4b64d219a520e1",
         "android_client_info": {
-          "package_name": "com.example.chatter"
+          "package_name": "com.mafari.chatter"
         }
       },
       "oauth_client": [],
