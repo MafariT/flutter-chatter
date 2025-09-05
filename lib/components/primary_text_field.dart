@@ -6,10 +6,12 @@ class PrimaryTextfield extends StatelessWidget {
     required this.hintText,
     required this.obscureText,
     required this.controller,
+    this.focusNode,
   });
   final String hintText;
   final bool obscureText;
   final TextEditingController controller;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {

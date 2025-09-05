@@ -7,7 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class ChatPage extends StatelessWidget {
+class ChatPage extends StatefulWidget {
   ChatPage({
     super.key,
     required this.receiverEmail,
@@ -15,15 +15,60 @@ class ChatPage extends StatelessWidget {
   });
   final String receiverEmail;
   final String receiverID;
+
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
   final AuthService _auth = AuthService();
   final ChatService _chat = ChatService();
   final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
+  FocusNode focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+
+    focusNode.addListener(() {
+      if (focusNode.hasFocus) {
+        // Wait for keyboard
+        Future.delayed(
+          const Duration(milliseconds: 500),
+          () => scrollDown(),
+        );
+      }
+    });
+
+    Future.delayed(
+      const Duration(milliseconds: 500),
+      () => scrollDown(),
+    );
+  }
+
+  @override
+  void dispose() {
+    focusNode.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  void scrollDown() {
+    _scrollController.animateTo(
+      _scrollController.position.maxScrollExtent,
+      duration: const Duration(seconds: 1),
+      curve: Curves.fastOutSlowIn,
+    );
+  }
 
   void sendMessage() async {
     if (_messageController.text.isNotEmpty) {
-      await _chat.sendMessage(receiverID, _messageController.text);
+      await _chat.sendMessage(widget.receiverID, _messageController.text);
       _messageController.clear();
     }
+    scrollDown();
   }
 
   @override
@@ -32,7 +77,7 @@ class ChatPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(receiverEmail),
+        title: Text(widget.receiverEmail),
         centerTitle: true,
       ),
       body: Column(
@@ -50,7 +95,7 @@ class ChatPage extends StatelessWidget {
   Widget _buildMessageList() {
     String senderID = _auth.getCurrentUser()!.uid;
     return StreamBuilder(
-      stream: _chat.getMessage(receiverID, senderID),
+      stream: _chat.getMessage(widget.receiverID, senderID),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return const Text("Error");
@@ -61,6 +106,7 @@ class ChatPage extends StatelessWidget {
         }
 
         return ListView(
+          controller: _scrollController,
           children: snapshot.data!.docs.map((doc) => _buildMessageItem(doc)).toList(),
         );
       },
@@ -92,6 +138,7 @@ class ChatPage extends StatelessWidget {
               hintText: "Enter Message...",
               obscureText: false,
               controller: _messageController,
+              focusNode: focusNode,
             ),
           ),
 
